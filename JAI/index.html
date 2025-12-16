@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JAI</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0b0b0b;
+            color: white;
+            font-family: Arial;
+            display: flex;
+            height: 100vh;
+        }
+
+        #chat {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        #sidebar {
+            width: 260px;
+            background: rgba(255,255,255,0.08);
+            padding: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: none;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #111;
+            color: white;
+            border: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat"></div>
+
+<div id="sidebar">
+    <h3>JAI</h3>
+    <button onclick="sendCommand()">Run Diagnostic</button>
+</div>
+
+<input id="input" placeholder="Type here..." />
+
+<script>
+const backend = "https://YOUR_RENDER_URL_HERE";
+
+let username = prompt("Enter a username");
+
+function add(text) {
+    document.getElementById("chat").innerHTML += text;
+    document.getElementById("chat").scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("input").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+        sendMessage(e.target.value);
+        e.target.value = "";
+    }
+});
+
+function sendMessage(text) {
+    add(`<p><b>${username}:</b> ${text}</p>`);
+
+    fetch(backend + "/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            username: username,
+            message: text
+        })
+    })
+    .then(r => r.json())
+    .then(d => add(`<p><b>JAI:</b> ${d.response}</p>`));
+}
+
+function sendCommand() {
+    fetch(backend + "/command", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            username: username,
+            message: "arc-reactor-diagnostic"
+        })
+    })
+    .then(r => r.json())
+    .then(d => add(`<p><b>System:</b> ${d.response}</p>`));
+}
+</script>
+
+</body>
+</html>
