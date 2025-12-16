@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JAI Assistant</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b0b0b;
+            color: white;
+            display: flex;
+            height: 100vh;
+        }
+
+        #chat {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar {
+            width: 260px;
+            background: rgba(255,255,255,0.08);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .cmd {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .cmd:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #111;
+            color: white;
+            border: none;
+            box-sizing: border-box;
+        }
+
+        p {
+            margin: 5px 0;
+        }
+
+        b {
+            color: #ffcc00;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat"></div>
+
+<div id="sidebar">
+    <h3>JAI Commands</h3>
+    <button class="cmd" onclick="send('system_diagnostic')">Run Diagnostic</button>
+    <button class="cmd" onclick="send('generate problem for math')">Generate Math</button>
+    <button class="cmd" onclick="send('clear memory')">Clear Memory</button>
+    <button class="cmd" onclick="send('exit')">Exit</button>
+</div>
+
+<input placeholder="Type here..." onkeydown="if(event.key==='Enter'){ send(this.value); this.value=''; }">
+
+<script>
+const backendURL = "https://jai-backend-n8lw.onrender.com"; // Live Render backend
+
+function send(text) {
+    if (!text) return;
+
+    const chatDiv = document.getElementById("chat");
+    chatDiv.innerHTML += `<p><b>You:</b> ${text}</p>`;
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+
+    fetch(`${backendURL}/chat`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text})
+    })
+    .then(r => r.json())
+    .then(d => {
+        chatDiv.innerHTML += `<p><b>JAI:</b> ${d.response}</p>`;
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    })
+    .catch(err => {
+        chatDiv.innerHTML += `<p><b>JAI:</b> Error connecting to backend.</p>`;
+        console.error(err);
+    });
+}
+</script>
+
+</body>
+</html>
